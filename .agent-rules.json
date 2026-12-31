@@ -1,0 +1,11 @@
+{
+  "modules": [
+    "releases",
+    "feature-inventory",
+    "web-coverage",
+    "container-logging",
+    "bilingual-ui",
+    "repowise"
+  ],
+  "digest": "b23571e776eb96f4434258681111705d0bbe6713294908e8ba1cfac4215c9f01"
+}
