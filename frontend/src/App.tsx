@@ -1,4 +1,6 @@
 import { Download, Plus, Settings } from 'lucide-react';
+import { Action, ActionLink } from 'lus-design/components/forms/Controls';
+import { listenForPresses } from 'lus-design/helpers/features/shell/pressShape';
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent } from 'react';
 
 import { AddSheet } from './features/downloads/AddSheet';
@@ -14,14 +16,22 @@ function NavLink({ path, current, label, text, children }: { path: string; curre
     navigate(path);
   };
   return (
-    <a className="dl-nav-link" href={path} aria-label={label} title={label} aria-current={current ? 'page' : undefined} onClick={go}>
+    <ActionLink variant="plain" className="dl-nav-link" href={path} aria-label={label} title={label} aria-current={current ? 'page' : undefined} onClick={go}>
       {children}
       <span className="dl-nav-label">{text}</span>
-    </a>
+    </ActionLink>
   );
 }
 
 export function App() {
+  useLayoutEffect(() => {
+    const theme = window.matchMedia('(prefers-color-scheme: dark)');
+    const sync = () => document.documentElement.classList.toggle('dark', theme.matches);
+    sync();
+    theme.addEventListener('change', sync);
+    return () => theme.removeEventListener('change', sync);
+  }, []);
+  useEffect(() => listenForPresses(), []);
   const location = useLocation();
   // Its value is the link the panel opens with.
   const adding = useOverlay('add');
@@ -76,9 +86,9 @@ export function App() {
           <Settings aria-hidden />
         </NavLink>
       </nav>
-      <button type="button" className="search-lens" aria-label={t('downloads.add')} title={t('downloads.add')} onClick={() => adding.open('')}>
+      <Action variant="floating" aria-label={t('downloads.add')} title={t('downloads.add')} onClick={() => adding.open('')}>
         <Plus aria-hidden />
-      </button>
+      </Action>
       {viewing && <Viewer item={viewing} onClose={closeViewer} />}
       {adding.value !== null && <AddSheet link={adding.value} onClose={adding.close} />}
     </>

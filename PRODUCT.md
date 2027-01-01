@@ -67,9 +67,9 @@ something.
 ## Brand Commitments
 
 - Name: one-dl, in the family of yt-dlp and gallery-dl.
-- Look: the design system of GoonCave (Material 3, near-black page, neutral
-  surfaces, one accent colour), copied as tokens and base components
-  ([ADR 0006](adr/0006-gooncave-design-tokens.md)).
+- Look: Lu’s Design (Material 3, near-black page, neutral
+  surfaces, one accent colour), pinned to a reviewed revision
+  ([ADR 0008](adr/0008-shared-interface.md)).
 - Open: voice and tone were not decided yet.
 
 ## Evidence on Hand

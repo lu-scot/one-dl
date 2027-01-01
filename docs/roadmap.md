@@ -9,7 +9,7 @@ server. Work goes in this order. Steps 2 to 4 share one pull request; the
 others get one each:
 
 1. **Queue and web downloads.** Rust server (axum, SQLite), React interface
-   with the GoonCave design tokens, yt-dlp and gallery-dl in the image, link
+   with Lu’s Design components, yt-dlp and gallery-dl in the image, link
    routing ([runtime](ytdlp-runtime.md)), per-site cookies, download of
    finished files from the browser, Docker image built in CI.
 2. **Torrents.** Magnet links and `.torrent` files with the built-in engine

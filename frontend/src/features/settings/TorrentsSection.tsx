@@ -1,5 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { CircleAlert } from 'lucide-react';
+import { Field, SettingsGroup, SurfaceList } from 'lus-design/components/forms/Controls';
+import { Switch } from 'lus-design/components/ui/switch';
 import { useState } from 'react';
 
 import { api, type Torrents, type TorrentSettings } from '../../lib/api';
@@ -32,8 +34,8 @@ function LimitRow({ name, help, value, onSave }: { name: Key; help: Key; value: 
           <div className="dl-title">{t(name)}</div>
           <div className="dl-detail">{t(help)}</div>
         </div>
-        <input
-          className="form-control dl-field"
+        <Field
+          className="dl-field"
           inputMode="decimal"
           autoComplete="off"
           aria-label={t(name)}
@@ -86,24 +88,18 @@ export function TorrentsSection() {
   const inMegabytes = (value: number | null) => (value === null ? null : value / MEGABYTE);
   const { data } = torrents;
   return (
-    <section className="appearance-group" aria-labelledby="torrents-title">
-      <h2 id="torrents-title" className="appearance-group-title">
-        {t('torrents.title')}
-      </h2>
+    <SettingsGroup title={t('torrents.title')}>
       <div className="dl-stack">
         {data && (
           <>
-            <ul className="list-group-segmented dl-settings-list">
+            <SurfaceList inset className="dl-settings-list">
               <li className="list-group-item">
                 <label className="dl-row dl-wrap">
                   <span className="dl-text">
                     <span className="dl-title block">{t('torrents.ask')}</span>
                     <span className="dl-detail block">{t('torrents.askHelp')}</span>
                   </span>
-                  <input
-                    type="checkbox"
-                    role="switch"
-                    className="form-check-input"
+                  <Switch
                     checked={data.settings.ask_without_vpn}
                     onChange={(event) => change({ ask_without_vpn: event.target.checked })}
                   />
@@ -128,7 +124,7 @@ export function TorrentsSection() {
                 value={inMegabytes(data.settings.upload_limit)}
                 onSave={(limit) => change({ upload_limit: speedLimit(limit) })}
               />
-            </ul>
+            </SurfaceList>
             <p className="dl-note">{t(data.reachable ? 'torrents.reachable' : 'torrents.notReachable', { port: data.port })}</p>
           </>
         )}
@@ -147,6 +143,6 @@ export function TorrentsSection() {
           )}
         </Reveal>
       </div>
-    </section>
+    </SettingsGroup>
   );
 }

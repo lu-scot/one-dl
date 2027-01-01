@@ -35,7 +35,7 @@ export function useTouchOverlay(resetKey: number) {
     active,
     handlers: {
       onPointerDownCapture: (event: PointerEvent) => {
-        const control = (event.target as Element).closest('.viewer-btn') !== null;
+        const control = (event.target as Element).closest('button, a[href]') !== null;
         gesture.current = { id: event.pointerId, x: event.clientX, y: event.clientY, moved: false, control };
         // Held on a button, the buttons stay.
         if (control) window.clearTimeout(timer.current);

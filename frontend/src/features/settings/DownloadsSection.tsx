@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { SegmentedRadio, SettingsGroup } from 'lus-design/components/forms/Controls';
 
 import { api } from '../../lib/api';
 import { t } from '../../lib/i18n';
@@ -20,22 +21,12 @@ export function DownloadsSection() {
   });
   const parallel = save.isPending ? save.variables.parallel : settings.data?.parallel;
   return (
-    <section className="appearance-group" aria-labelledby="downloads-title">
-      <h2 id="downloads-title" className="appearance-group-title">
-        {t('downloads.title')}
-      </h2>
+    <SettingsGroup title={t('downloads.title')}>
       <div className="dl-stack">
         {parallel !== undefined && (
           <fieldset className="dl-choice" style={{ marginTop: 0 }}>
             <legend>{t('parallel.title')}</legend>
-            <div className="btn-group panel-choice">
-              {PARALLEL.map((count) => (
-                <label key={count} className={count === parallel ? 'btn btn-primary' : 'btn btn-outline-light'}>
-                  <input type="radio" className="sr-only" name="parallel" checked={count === parallel} onChange={() => save.mutate({ parallel: count })} />
-                  {count}
-                </label>
-              ))}
-            </div>
+            <SegmentedRadio name="parallel" options={PARALLEL} value={parallel} label={(count) => count} onChange={(count) => save.mutate({ parallel: count })} />
           </fieldset>
         )}
         <p className="dl-note">{t('parallel.help')}</p>
@@ -54,6 +45,6 @@ export function DownloadsSection() {
           )}
         </Reveal>
       </div>
-    </section>
+    </SettingsGroup>
   );
 }

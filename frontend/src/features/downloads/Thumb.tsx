@@ -1,4 +1,5 @@
 import { FileAudio, FileVideo, Image, Link2, Magnet } from 'lucide-react';
+import { Action } from 'lus-design/components/forms/Controls';
 import { useState } from 'react';
 
 import { thumbnailUrl, type Download } from '../../lib/api';
@@ -36,8 +37,8 @@ export function Thumb({ item }: { item: Download }) {
   );
   if (viewable(item).length === 0) return <span className="dl-thumb">{picture}</span>;
   return (
-    <button type="button" className="dl-thumb" aria-label={t('viewer.open', { name: title(item) })} onClick={() => open(item.id)}>
+    <Action variant="plain" className="dl-thumb" aria-label={t('viewer.open', { name: title(item) })} onClick={() => open(item.id)}>
       {picture}
-    </button>
+    </Action>
   );
 }

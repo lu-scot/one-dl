@@ -1,4 +1,6 @@
 import { ChevronDown, ChevronUp } from 'lucide-react';
+import { Action, SegmentedRadio } from 'lus-design/components/forms/Controls';
+import { Switch } from 'lus-design/components/ui/switch';
 import { useState } from 'react';
 
 import type { Choices } from '../../lib/api';
@@ -21,27 +23,20 @@ export function LinkChoices({ choices, note, onChange }: { choices: Choices | un
   const group = (key: keyof typeof OPTIONS, current: Choices) => (
     <fieldset className="dl-choice">
       <legend>{t(`choices.${key}`)}</legend>
-      <div className="btn-group panel-choice">
-        {OPTIONS[key].map((option) => (
-          <label key={option} className={option === current[key] ? 'btn btn-primary' : 'btn btn-outline-light'}>
-            <input
-              type="radio"
-              className="sr-only"
-              name={key}
-              checked={option === current[key]}
-              onChange={() => onChange({ ...current, [key]: option })}
-            />
-            {t(`choices.${key}.${option}` as Parameters<typeof t>[0])}
-          </label>
-        ))}
-      </div>
+      <SegmentedRadio
+        name={key}
+        options={OPTIONS[key]}
+        value={current[key]}
+        label={(option) => t(`choices.${key}.${option}` as Parameters<typeof t>[0])}
+        onChange={(option) => onChange({ ...current, [key]: option })}
+      />
     </fieldset>
   );
 
   return (
     <>
-      <button
-        type="button"
+      <Action
+        variant="plain"
         className="dl-row dl-wrap dl-choices"
         aria-expanded={open}
         disabled={!choices}
@@ -56,7 +51,7 @@ export function LinkChoices({ choices, note, onChange }: { choices: Choices | un
           <span className="dl-detail block">{note}</span>
         </span>
         {open ? <ChevronUp size={20} aria-hidden /> : <ChevronDown size={20} aria-hidden />}
-      </button>
+      </Action>
       <Reveal>
         {open && choices && (
           <>
@@ -75,10 +70,7 @@ export function LinkChoices({ choices, note, onChange }: { choices: Choices | un
                       <span className="dl-title block">{t('choices.subtitles')}</span>
                       <span className="dl-detail block">{t('choices.subtitlesHelp')}</span>
                     </span>
-                    <input
-                      type="checkbox"
-                      role="switch"
-                      className="form-check-input"
+                    <Switch
                       checked={choices.subtitles}
                       onChange={() => onChange({ ...choices, subtitles: !choices.subtitles })}
                     />

@@ -1,15 +1,19 @@
 import { act } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { choices, download, torrents } from '../../test/download';
 import { button, render, serve, settle, type } from '../../test/render';
 import { AddSheet } from './AddSheet';
 
-const backdrop = () => document.querySelector<HTMLElement>('.dl-sheet-backdrop')!;
+const backdrop = () => document.querySelector<HTMLElement>('.ls-sheet-backdrop')!;
 const press = (target: Element) => target.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
 const click = (target: Element) => target.dispatchEvent(new MouseEvent('click', { bubbles: true }));
 
 describe('AddSheet', () => {
+  beforeEach(() => {
+    serve({ 'GET /api/choices': { body: choices() } });
+  });
+
   it('leaves the focus where the user put it when the page re-renders', async () => {
     const sheet = await render(<AddSheet onClose={() => {}} />);
     const cancel = button('Cancel');
@@ -47,7 +51,7 @@ describe('AddSheet', () => {
     expect(fetch).toHaveBeenCalledWith('/api/downloads/batch', expect.objectContaining({ body: JSON.stringify({ links: [{ url: 'https://ex.ample/v' }], incognito: false }) }));
     expect(backdrop().dataset.closing).toBe('true');
     expect(onClose).not.toHaveBeenCalled();
-    act(() => document.querySelector('form')!.dispatchEvent(new AnimationEvent('animationend', { animationName: 'dl-sheet-out', bubbles: true })));
+    act(() => document.querySelector('.ls-sheet')!.dispatchEvent(new AnimationEvent('animationend', { animationName: 'ls-sheet-out', bubbles: true })));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
@@ -67,7 +71,7 @@ describe('AddSheet', () => {
 
   it('closes on Escape', async () => {
     await render(<AddSheet onClose={vi.fn()} />);
-    act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })));
+    act(() => backdrop().dispatchEvent(new Event('cancel', { cancelable: true })));
     expect(backdrop().dataset.closing).toBe('true');
   });
 
@@ -369,13 +373,31 @@ describe('AddSheet', () => {
       expect(sent(fetch, '/api/torrents/magnet').map((body) => body.without_vpn)).toEqual([false, false]);
     });
 
+    it('opens the torrent picker and reads the selected file', async () => {
+      const fetch = serve({ 'GET /api/torrents': { body: torrents() }, 'POST /api/torrents/file': { body: draft } });
+      await render(<AddSheet onClose={vi.fn()} />);
+      const picker = document.querySelector<HTMLInputElement>('input[type=file]')!;
+      const open = vi.spyOn(picker, 'click');
+      act(() => button('Torrent file').click());
+      expect(open).toHaveBeenCalledOnce();
+      const file = new File(['d4:infoe'], 'spring.torrent');
+      Object.defineProperty(picker, 'files', { value: [file] });
+      act(() => { picker.dispatchEvent(new Event('change', { bubbles: true })); });
+      await settle();
+      expect(fetch).toHaveBeenCalledWith('/api/torrents/file', expect.objectContaining({ body: file }));
+    });
+
     it('reads a dropped file and shows the warning with its files', async () => {
       const fetch = serve({ 'GET /api/torrents': { body: torrents() }, 'POST /api/torrents/file': { body: draft } });
       await render(<AddSheet onClose={vi.fn()} />);
       const file = new File(['d4:infoe'], 'spring.torrent');
+      const over = new Event('dragover', { bubbles: true, cancelable: true });
+      Object.assign(over, { dataTransfer: { types: ['Files'] } });
+      act(() => { backdrop().dispatchEvent(over); });
+      expect(over.defaultPrevented).toBe(true);
       const drop = new Event('drop', { bubbles: true, cancelable: true });
       Object.assign(drop, { dataTransfer: { files: [file], types: ['Files'] } });
-      act(() => void document.querySelector('.dl-sheet')!.dispatchEvent(drop));
+      act(() => void document.querySelector('.ls-sheet')!.dispatchEvent(drop));
       await settle();
       // The files come first, then the panel that shows them asks for the VPN state.
       await settle();

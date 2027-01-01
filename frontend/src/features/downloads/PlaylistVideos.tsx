@@ -1,11 +1,11 @@
 import { SquarePlay } from 'lucide-react';
+import { Action, SwitchList } from 'lus-design/components/forms/Controls';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 import type { NewLink, Playlist } from '../../lib/api';
 import { duration } from '../../lib/format';
 import { t, tCount } from '../../lib/i18n';
 import { Reveal } from '../../lib/Reveal';
-import { ChoiceList } from './ChoiceList';
 
 /** The videos of a playlist the server has read: the user picks some and adds
  *  them to the queue. */
@@ -37,14 +37,14 @@ export function PlaylistVideos({
       <h2 id="add-title" ref={heading} tabIndex={-1} className="appearance-group-title dl-sheet-title" style={{ outline: 'none' }}>
         {playlist.title ?? t('playlist.label')}
       </h2>
-      <ChoiceList
+      <SwitchList
         options={playlist.entries.map((entry, id) => ({
           id,
-          Icon: SquarePlay,
+          icon: <SquarePlay />,
           title: entry.title ?? entry.url,
           detail: entry.duration === null ? '' : duration(entry.duration)
         }))}
-        all="playlist.all"
+        all={t('playlist.all')}
         chosen={chosen}
         onChange={setChosen}
       />
@@ -61,12 +61,12 @@ export function PlaylistVideos({
         )}
       </Reveal>
       <div className="dl-actions" style={{ justifyContent: 'flex-end', marginTop: '1rem' }}>
-        <button type="button" className="btn btn-outline-light" onClick={onCancel}>
+        <Action onClick={onCancel}>
           {t('action.cancel')}
-        </button>
-        <button type="submit" className="btn btn-primary" disabled={pending || chosen.size === 0}>
+        </Action>
+        <Action type="submit" variant="primary" disabled={pending || chosen.size === 0}>
           {tCount('playlist.download', chosen.size)}
-        </button>
+        </Action>
       </div>
     </form>
   );
