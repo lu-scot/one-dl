@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Cookie, Trash2, Upload } from 'lucide-react';
+import { Action, Field, SettingsGroup, SurfaceList } from 'lus-design/components/forms/Controls';
 import { useRef, useState, type ChangeEvent } from 'react';
 
 import { api } from '../../lib/api';
@@ -52,16 +53,13 @@ export function SettingsPage({ site }: { site: string | null }) {
   return (
     <>
       <h1 className="dl-heading">{t('settings.title')}</h1>
-      <section className="appearance-group" aria-labelledby="cookies-title">
-        <h2 id="cookies-title" className="appearance-group-title">
-          {t('cookies.title')}
-        </h2>
+      <SettingsGroup title={t('cookies.title')}>
         <div className="dl-stack">
           <p className="dl-note">{site ? t('cookies.helpSite', { site }) : t('cookies.help')}</p>
           {cookies.isSuccess && updated === null && <p className="dl-note">{t('cookies.none')}</p>}
           {updated !== null && (
             <>
-              <ul className="list-group-segmented dl-settings-list">
+              <SurfaceList inset className="dl-settings-list">
                 <li className="list-group-item">
                   <div className="dl-row">
                     <div className="dl-thumb">
@@ -73,10 +71,9 @@ export function SettingsPage({ site }: { site: string | null }) {
                     </div>
                   </div>
                 </li>
-              </ul>
+              </SurfaceList>
               <div className="dl-search">
-                <input
-                  className="form-control"
+                <Field
                   type="search"
                   name="cookie-site"
                   autoComplete="off"
@@ -89,27 +86,26 @@ export function SettingsPage({ site }: { site: string | null }) {
                   <p className="dl-note">{t('cookies.noMatch', { query: query.trim() })}</p>
                 )}
                 {found.length > 0 && (
-                  <ul className="list-group-segmented dl-settings-list">
+                  <SurfaceList inset className="dl-settings-list">
                     {found.slice(0, SHOWN).map((domain) => (
                       <li key={domain} className="list-group-item">
                         <div className="dl-row">
                           <div className="dl-text">
-                            <div className="dl-title">{domain}</div>
+                            <div className="dl-title select-text">{domain}</div>
                             <div className="dl-detail">{t('cookies.saved', { date: date(savedAt.get(domain) ?? 0) })}</div>
                           </div>
-                          <button
-                            type="button"
-                            className="dl-icon-button"
+                          <Action
+                            variant="icon"
                             aria-label={t('cookies.remove', { domain })}
                             title={t('cookies.remove', { domain })}
                             onClick={() => remove.mutate(domain)}
                           >
                             <Trash2 aria-hidden />
-                          </button>
+                          </Action>
                         </div>
                       </li>
                     ))}
-                  </ul>
+                  </SurfaceList>
                 )}
                 {found.length > SHOWN && (
                   <p className="dl-note">{tCount('cookies.more', found.length - SHOWN)}</p>
@@ -117,17 +113,17 @@ export function SettingsPage({ site }: { site: string | null }) {
               </div>
             </>
           )}
-          <input ref={picker} type="file" accept=".txt,text/plain" hidden onChange={choose} />
+          <Field ref={picker} type="file" aria-label={t('cookies.upload')} accept=".txt,text/plain" hidden onChange={choose} />
           <div className="dl-actions">
-            <button type="button" className="btn btn-primary" disabled={upload.isPending} onClick={() => picker.current?.click()}>
+            <Action variant="primary" disabled={upload.isPending} onClick={() => picker.current?.click()}>
               <Upload size={18} aria-hidden />
               {t('cookies.upload')}
-            </button>
+            </Action>
             {updated !== null && (
-              <button type="button" className="btn btn-outline-danger" disabled={clear.isPending} onClick={deleteAll}>
+              <Action variant="danger" disabled={clear.isPending} onClick={deleteAll}>
                 <Trash2 size={18} aria-hidden />
                 {t('cookies.deleteAll')}
-              </button>
+              </Action>
             )}
           </div>
           <Reveal>
@@ -145,7 +141,7 @@ export function SettingsPage({ site }: { site: string | null }) {
             )}
           </Reveal>
         </div>
-      </section>
+      </SettingsGroup>
       <DownloadsSection />
       <TorrentsSection />
       <ToolsSection />

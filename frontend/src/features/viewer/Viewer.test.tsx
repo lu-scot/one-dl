@@ -32,17 +32,20 @@ describe('Viewer', () => {
 
   it('moves between the files and saves the one on screen', async () => {
     await open(item('a.jpg', 'notes.txt', 'b.jpg', 'c.jpg'));
-    expect(document.querySelector('.viewer-title')!.textContent).toBe('1 of 3');
+    expect(document.querySelector('.ls-media-title')!.textContent).toBe('1 of 3');
     expect(labelled('Previous')).toBeNull();
     expect(document.querySelectorAll('img'), 'only the neighbours load').toHaveLength(2);
     act(() => labelled('Next')!.click());
     expect(saved()).toBe('/api/downloads/d/files/2');
+    act(() => labelled('Previous')!.click());
+    expect(saved()).toBe('/api/downloads/d/files/0');
+    act(() => labelled('Next')!.click());
     key(strip(), 'ArrowRight');
     expect(saved()).toBe('/api/downloads/d/files/3');
     expect(labelled('Next')).toBeNull();
     key(strip(), 'ArrowRight');
     key(strip(), 'ArrowLeft');
-    expect(document.querySelector('.viewer-title')!.textContent).toBe('2 of 3');
+    expect(document.querySelector('.ls-media-title')!.textContent).toBe('2 of 3');
   });
 
   it('moves one file for a key, without the browser scrolling too', async () => {
@@ -50,7 +53,7 @@ describe('Viewer', () => {
     const event = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
     act(() => strip().dispatchEvent(event));
     expect(event.defaultPrevented).toBe(true);
-    expect(document.querySelector('.viewer-title')!.textContent).toBe('2 of 3');
+    expect(document.querySelector('.ls-media-title')!.textContent).toBe('2 of 3');
   });
 
   it('hears the keys after the focused button goes away', async () => {
@@ -58,7 +61,7 @@ describe('Viewer', () => {
     act(() => labelled('Next')!.click());
     expect(labelled('Next')).toBeNull();
     key(document.body, 'ArrowLeft');
-    expect(document.querySelector('.viewer-title')!.textContent).toBe('1 of 2');
+    expect(document.querySelector('.ls-media-title')!.textContent).toBe('1 of 2');
   });
 
   it('pauses a video that leaves the screen', async () => {
@@ -89,11 +92,11 @@ describe('Viewer', () => {
     const video = document.querySelector('video')!;
     expect(video.controls).toBe(true);
     key(video, 'ArrowRight');
-    expect(document.querySelector('.viewer-title')!.textContent).toBe('1 of 2');
+    expect(document.querySelector('.ls-media-title')!.textContent).toBe('1 of 2');
   });
 
   describe('the buttons', () => {
-    const frame = () => document.querySelector('.viewer-frame')!;
+    const frame = () => document.querySelector('.ls-media-frame')!;
     const pointer = (type: string, target: Element, at = 0) =>
       act(() => target.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, pointerType: 'touch', clientX: at, clientY: 0 })));
     const shown = () => frame().classList.contains('is-overlay-active');

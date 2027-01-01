@@ -1,4 +1,5 @@
 import { ArrowLeft, ChevronLeft, ChevronRight, Download as SaveIcon, FileX2 } from 'lucide-react';
+import { Action, ActionLink, MediaDialog } from 'lus-design/components/forms/Controls';
 import { useEffect, useRef, useState } from 'react';
 
 import { fileUrl, thumbnailUrl, type Download } from '../../lib/api';
@@ -26,13 +27,13 @@ function Slide({ item, file, current }: { item: Download; file: Shown; current: 
   const url = fileUrl(item.id, file.index);
   if (broken) {
     return (
-      <div className="viewer-broken" role="alert">
+      <div className="ls-media-broken" role="alert">
         <FileX2 size={32} aria-hidden />
         <p>{t('viewer.broken')}</p>
-        <a className="btn btn-primary" href={url} download>
+        <ActionLink variant="primary" href={url} download>
           <SaveIcon size={18} aria-hidden />
           {t('action.save')}
-        </a>
+        </ActionLink>
       </div>
     );
   }
@@ -114,9 +115,8 @@ export function Viewer({ item, onClose }: { item: Download; onClose: () => void 
 
   const name = title(item);
   return (
-    <dialog
+    <MediaDialog
       ref={dialog}
-      className="viewer"
       aria-label={name}
       onCancel={(event) => {
         event.preventDefault();
@@ -125,7 +125,7 @@ export function Viewer({ item, onClose }: { item: Download; onClose: () => void 
       onClose={onClose}
     >
       <div
-        className={`viewer-frame${overlay.active || fixed ? ' is-overlay-active' : ''}`}
+        className={`ls-media-frame${overlay.active || fixed ? ' is-overlay-active' : ''}`}
         {...overlay.handlers}
       >
         <div
@@ -144,27 +144,27 @@ export function Viewer({ item, onClose }: { item: Download; onClose: () => void 
           ))}
         </div>
         <div className="viewer-bar">
-          <button type="button" className="viewer-btn" aria-label={t('viewer.close')} title={t('viewer.close')} onClick={leave}>
+          <Action variant="media" aria-label={t('viewer.close')} title={t('viewer.close')} onClick={leave}>
             <ArrowLeft aria-hidden />
-          </button>
-          <span className="viewer-title">{files.length > 1 ? t('viewer.position', { position: at + 1, count: files.length }) : name}</span>
+          </Action>
+          <span className="ls-media-title">{files.length > 1 ? t('viewer.position', { position: at + 1, count: files.length }) : name}</span>
           {file && (
-            <a className="viewer-btn" href={fileUrl(item.id, file.index)} download aria-label={t('action.save')} title={t('action.save')}>
+            <ActionLink variant="media" href={fileUrl(item.id, file.index)} download aria-label={t('action.save')} title={t('action.save')}>
               <SaveIcon aria-hidden />
-            </a>
+            </ActionLink>
           )}
         </div>
         {at > 0 && (
-          <button type="button" className="viewer-btn viewer-arrow" aria-label={t('viewer.previous')} title={t('viewer.previous')} onClick={() => go(at - 1)}>
+          <Action variant="media" className="ls-media-arrow" aria-label={t('viewer.previous')} title={t('viewer.previous')} onClick={() => go(at - 1)}>
             <ChevronLeft aria-hidden />
-          </button>
+          </Action>
         )}
         {at < files.length - 1 && (
-          <button type="button" className="viewer-btn viewer-arrow is-next" aria-label={t('viewer.next')} title={t('viewer.next')} onClick={() => go(at + 1)}>
+          <Action variant="media" className="ls-media-arrow is-next" aria-label={t('viewer.next')} title={t('viewer.next')} onClick={() => go(at + 1)}>
             <ChevronRight aria-hidden />
-          </button>
+          </Action>
         )}
       </div>
-    </dialog>
+    </MediaDialog>
   );
 }

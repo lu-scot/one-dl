@@ -1,12 +1,12 @@
 import { useMutation } from '@tanstack/react-query';
 import { File, FileAudio, FileVideo, Image, ShieldAlert } from 'lucide-react';
-import { useEffect, useRef, useState, type FormEvent } from 'react';
+import { Action, SwitchList } from 'lus-design/components/forms/Controls';
+import { createElement, useEffect, useRef, useState, type FormEvent } from 'react';
 
 import { api, type Draft } from '../../lib/api';
 import { bytes } from '../../lib/format';
 import { t } from '../../lib/i18n';
 import { Reveal } from '../../lib/Reveal';
-import { ChoiceList } from './ChoiceList';
 import { asksFirst, fileKind, type FileKind } from './model';
 import { useTorrents } from './useTorrents';
 
@@ -61,9 +61,9 @@ export function TorrentFiles({
       <h2 id="add-title" ref={heading} tabIndex={-1} className="appearance-group-title dl-sheet-title" style={{ outline: 'none' }}>
         {draft.name} · {t('torrent.label')}
       </h2>
-      <ChoiceList
-        options={draft.files.map((file) => ({ id: file.index, Icon: ICONS[fileKind(file.path)], title: file.path, detail: bytes(file.size) }))}
-        all="torrent.allFiles"
+      <SwitchList
+        options={draft.files.map((file) => ({ id: file.index, icon: createElement(ICONS[fileKind(file.path)]), title: file.path, detail: bytes(file.size) }))}
+        all={t('torrent.allFiles')}
         chosen={chosen}
         onChange={setChosen}
       />
@@ -81,12 +81,12 @@ export function TorrentFiles({
         )}
       </Reveal>
       <div className="dl-actions" style={{ justifyContent: 'flex-end', marginTop: '1rem' }}>
-        <button type="button" className="btn btn-outline-light" onClick={onCancel}>
+        <Action onClick={onCancel}>
           {t('action.cancel')}
-        </button>
-        <button type="submit" className="btn btn-primary" disabled={!torrents.data || add.isPending || chosen.size === 0}>
+        </Action>
+        <Action type="submit" variant="primary" disabled={!torrents.data || add.isPending || chosen.size === 0}>
           {t(warn ? 'torrent.downloadWithoutVpn' : 'torrent.download', { size })}
-        </button>
+        </Action>
       </div>
     </form>
   );

@@ -11,6 +11,7 @@ import {
   RotateCcw,
   Trash2
 } from 'lucide-react';
+import { Action, ActionLink, Field, ProgressBar, SurfaceList } from 'lus-design/components/forms/Controls';
 import { useState, type ReactNode } from 'react';
 
 import { api, fileUrl, type Download, type SeedingChange } from '../../lib/api';
@@ -41,14 +42,6 @@ export function useDownloads() {
         ? 1000
         : 10_000
   });
-}
-
-function IconButton({ label, onClick, children }: { label: string; onClick: () => void; children: ReactNode }) {
-  return (
-    <button type="button" className="dl-icon-button" aria-label={label} title={label} onClick={onClick}>
-      {children}
-    </button>
-  );
 }
 
 function useActions() {
@@ -87,7 +80,7 @@ function Row({ item, whole = false, children }: { item: Download; whole?: boolea
     <div ref={row} className={whole ? 'dl-row dl-wrap' : 'dl-row'}>
       <Thumb item={item} />
       <div className="dl-text">
-        <div className="dl-title">{title(item)}</div>
+        <div className="dl-title select-text">{title(item)}</div>
         <div className={item.status === 'failed' ? 'dl-detail is-error' : 'dl-detail'}>{detail(item)}</div>
       </div>
       {children}
@@ -103,30 +96,30 @@ function Failed({ item, actions }: { item: Download; actions: Actions }) {
       <Row item={item} />
       <div className="dl-actions" style={{ marginLeft: '3.5rem' }}>
         {(item.error_kind === 'login' || item.error_kind === 'unavailable') && (
-          <button type="button" className="btn btn-primary" onClick={() => navigate(`/settings?site=${encodeURIComponent(item.site)}`)}>
+          <Action variant="primary" onClick={() => navigate(`/settings?site=${encodeURIComponent(item.site)}`)}>
             <KeyRound size={18} aria-hidden />
             {t('action.addCookie')}
-          </button>
+          </Action>
         )}
         {item.error_kind === 'vpn' && asks ? (
-          <button type="button" className="btn btn-primary" onClick={() => actions.resumeWithoutVpn(item.id)}>
+          <Action variant="primary" onClick={() => actions.resumeWithoutVpn(item.id)}>
             {t('torrent.retryWithoutVpn')}
-          </button>
+          </Action>
         ) : (
-          <button type="button" className="btn btn-outline-light" onClick={() => actions.resume(item.id)}>
+          <Action onClick={() => actions.resume(item.id)}>
             <RotateCcw size={18} aria-hidden />
             {t('action.retry')}
-          </button>
+          </Action>
         )}
-        <button type="button" className="btn btn-outline-light" onClick={() => actions.remove(item)}>
+        <Action onClick={() => actions.remove(item)}>
           <Trash2 size={18} aria-hidden />
           {t('action.remove')}
-        </button>
+        </Action>
         {item.has_log && (
-          <button type="button" className="btn btn-outline-light" aria-expanded={open} onClick={() => setOpen(!open)}>
+          <Action aria-expanded={open} onClick={() => setOpen(!open)}>
             {open ? <ChevronUp size={18} aria-hidden /> : <ChevronDown size={18} aria-hidden />}
             {t('action.details')}
-          </button>
+          </Action>
         )}
       </div>
       <Reveal>{item.has_log && open && <FailureLog item={item} />}</Reveal>
@@ -136,36 +129,36 @@ function Failed({ item, actions }: { item: Download; actions: Actions }) {
 
 function Controls({ item, actions }: { item: Download; actions: Actions }) {
   const remove = (
-    <IconButton label={t('action.remove')} onClick={() => actions.remove(item)}>
+    <Action variant="icon" aria-label={t('action.remove')} title={t('action.remove')} onClick={() => actions.remove(item)}>
       <Trash2 aria-hidden />
-    </IconButton>
+    </Action>
   );
   switch (item.status) {
     case 'running':
       return (
-        <IconButton label={t('action.pause')} onClick={() => actions.pause(item.id)}>
+        <Action variant="icon" aria-label={t('action.pause')} title={t('action.pause')} onClick={() => actions.pause(item.id)}>
           <Pause aria-hidden />
-        </IconButton>
+        </Action>
       );
     case 'paused':
       return (
         <>
           {remove}
-          <IconButton label={t('action.resume')} onClick={() => actions.resume(item.id)}>
+          <Action variant="icon" aria-label={t('action.resume')} title={t('action.resume')} onClick={() => actions.resume(item.id)}>
             <Play aria-hidden />
-          </IconButton>
+          </Action>
         </>
       );
     case 'done':
       return (
         <>
-          <IconButton label={t('action.removeFiles')} onClick={() => actions.remove(item)}>
+          <Action variant="icon" aria-label={t('action.removeFiles')} title={t('action.removeFiles')} onClick={() => actions.remove(item)}>
             <Trash2 aria-hidden />
-          </IconButton>
+          </Action>
           {item.files.length === 1 && (
-            <a className="dl-icon-button" href={fileUrl(item.id, 0)} download aria-label={t('action.save')} title={t('action.save')}>
+            <ActionLink variant="icon" href={fileUrl(item.id, 0)} download aria-label={t('action.save')} title={t('action.save')}>
               <SaveIcon aria-hidden />
-            </a>
+            </ActionLink>
           )}
         </>
       );
@@ -183,16 +176,15 @@ function Item({ item, actions }: { item: Download; actions: Actions }) {
     <li className="list-group-item" data-row={item.id}>
       <Row item={item} whole={open}>
         {seeding ? (
-          <button
-            type="button"
-            className="dl-icon-button"
+          <Action
+            variant="icon"
             aria-expanded={open}
             aria-label={t(open ? 'seeding.hide' : 'seeding.show')}
             title={t(open ? 'seeding.hide' : 'seeding.show')}
             onClick={() => setOpen(!open)}
           >
             {open ? <ChevronUp aria-hidden /> : <ChevronDown aria-hidden />}
-          </button>
+          </Action>
         ) : (
           <Controls item={item} actions={actions} />
         )}
@@ -203,18 +195,16 @@ function Item({ item, actions }: { item: Download; actions: Actions }) {
         )}
       </Reveal>
       {value !== null && (
-        <div className="dl-bar" role="progressbar" aria-label={title(item)} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
-          <span style={{ width: `${value}%` }} />
-        </div>
+        <ProgressBar label={title(item)} value={value} />
       )}
       <Reveal>
         {item.status === 'done' && item.files.length > 1 && (!seeding || open) && (
           <ul className="dl-file-links">
             {item.files.map((file, index) => (
               <li key={file.path}>
-                <a className="dl-detail" href={fileUrl(item.id, index)} download aria-label={t('action.saveFile', { name: file.path })}>
+                <ActionLink variant="plain" className="dl-detail" href={fileUrl(item.id, index)} download aria-label={t('action.saveFile', { name: file.path })}>
                   {file.path}
-                </a>
+                </ActionLink>
               </li>
             ))}
           </ul>
@@ -308,8 +298,7 @@ export function DownloadsPage() {
         )}
       </Reveal>
       {searchable && !past.waiting && (
-        <input
-          className="form-control"
+        <Field
           style={{ marginTop: '1.25rem' }}
           data-row="search"
           type="search"
@@ -329,35 +318,35 @@ export function DownloadsPage() {
       {/* The past ones decide whether the search field shows, which would push the rows down. */}
       {groups.attention.length > 0 && !past.waiting && (
         <Section title={t('section.attention')}>
-          <ul className="list-group-segmented">
+          <SurfaceList>
             {groups.attention.map((item) => (
               <Failed key={item.id} item={item} actions={actions} />
             ))}
-          </ul>
+          </SurfaceList>
         </Section>
       )}
       {data && !past.waiting && groups.queue.length + past.entries.length > 0 && (
-        <ul className="list-group-segmented dl-list">
+        <SurfaceList className="dl-list">
           {groups.queue.map((item) => (
             <Item key={item.id} item={item} actions={actions} />
           ))}
           {past.entries.map((entry) => (
             <PastItem key={entry.id} entry={entry} onRemove={() => past.remove(entry.id)} />
           ))}
-        </ul>
+        </SurfaceList>
       )}
       {past.entries.length > 0 && (
         <div className="dl-actions dl-more" data-row="more">
           {past.more && (
-            <button type="button" className="btn btn-outline-light" disabled={past.more.loading} onClick={past.more.load}>
+            <Action disabled={past.more.loading} onClick={past.more.load}>
               {t('past.more')}
-            </button>
+            </Action>
           )}
           {query === '' && (
-            <button type="button" className="btn btn-outline-light" onClick={clear}>
+            <Action onClick={clear}>
               <Trash2 size={18} aria-hidden />
               {t('past.clear')}
-            </button>
+            </Action>
           )}
         </div>
       )}

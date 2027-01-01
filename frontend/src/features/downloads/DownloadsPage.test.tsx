@@ -20,6 +20,28 @@ describe('DownloadsPage', () => {
     expect(alert.textContent).toBe('The download already finished.');
   });
 
+  it('keeps progress and the resume request attached to the paused download', async () => {
+    const item = download({ id: 'half', status: 'paused', title: 'Lake', received: 5, total: 10 });
+    const fetch = serve({
+      'GET /api/downloads': { body: [item] },
+      'POST /api/downloads/half/resume': { body: item }
+    });
+    await render(<DownloadsPage />);
+    await settle();
+    expect(document.querySelector('[role="progressbar"][aria-label="Lake"]')?.getAttribute('aria-valuenow')).toBe('50');
+    act(() => document.querySelector<HTMLButtonElement>('[aria-label="Resume"]')!.click());
+    await settle();
+    expect(fetch).toHaveBeenCalledWith('/api/downloads/half/resume', expect.objectContaining({ method: 'POST' }));
+  });
+
+  it('opens cookie settings for the site that needs sign-in', async () => {
+    serve({ 'GET /api/downloads': { body: [download({ status: 'failed', site: 'example.test', error_kind: 'login' })] } });
+    await render(<DownloadsPage />);
+    await settle();
+    act(() => button('Add the cookie').click());
+    expect(window.location.pathname + window.location.search).toBe('/settings?site=example.test');
+  });
+
   it('finds a download by words of its title or site, in every section', async () => {
     const items = Array.from({ length: 8 }, (_, n) => download({ id: `${n}`, title: `Song ${n}` }));
     items.push(download({ id: 'f', status: 'failed', title: 'Lake walk', site: 'vimeo.com', error: 'No.' }));
@@ -144,6 +166,9 @@ describe('DownloadsPage', () => {
     it('seeds on after a limit stopped it, with a ratio of its own', async () => {
       const changes = await open({ stopped: 'ratio', ratio: 2 });
       expect(buttons()).not.toContain('Seed again');
+      act(() => button('Own ratio').click());
+      act(() => button('Own ratio').click());
+      expect(document.querySelector('.dl-own-ratio input')).toBeNull();
       act(() => button('Own ratio').click());
       type(document.querySelector('.dl-own-ratio input')!, '3,5');
       act(() => button('Set').click());

@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { ExternalLink, RotateCcw, Trash2 } from 'lucide-react';
+import { Action, ActionLink } from 'lus-design/components/forms/Controls';
 import { useEffect, useRef, useState } from 'react';
 
 import { api, type Download, type HistoryEntry } from '../../lib/api';
@@ -71,28 +72,28 @@ export function PastItem({ entry, onRemove }: { entry: HistoryEntry; onRemove: (
         <span className="dl-thumb">
           <KindIcon kind={entry.kind} />
         </span>
-        <button type="button" className="dl-text" aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Action variant="plain" className="dl-text" aria-expanded={open} onClick={() => setOpen(!open)}>
           <span className="dl-title block">{title(entry)}</span>
           <span className="dl-detail block">{[t('past.deleted'), when(entry.finished_at)].join(' · ')}</span>
           {open && <span className="dl-detail block">{[site, bytes(entry.size)].join(' · ')}</span>}
-        </button>
-        <button type="button" className="dl-icon-button" aria-label={t('past.again')} title={t('past.again')} onClick={() => add(entry.url)}>
+        </Action>
+        <Action variant="icon" aria-label={t('past.again')} title={t('past.again')} onClick={() => add(entry.url)}>
           <RotateCcw aria-hidden />
-        </button>
+        </Action>
       </div>
       <Reveal>
         {open && (
           <div className="dl-actions">
             {isWebLink(entry.url) && (
-              <a className="btn btn-outline-light" href={entry.url} target="_blank" rel="noreferrer">
+              <ActionLink href={entry.url} target="_blank" rel="noreferrer">
                 <ExternalLink size={18} aria-hidden />
                 {t('past.open')}
-              </a>
+              </ActionLink>
             )}
-            <button type="button" className="btn btn-outline-light" onClick={onRemove}>
+            <Action onClick={onRemove}>
               <Trash2 size={18} aria-hidden />
               {t('past.remove')}
-            </button>
+            </Action>
           </div>
         )}
       </Reveal>

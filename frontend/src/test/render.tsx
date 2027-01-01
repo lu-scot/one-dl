@@ -1,9 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { ConfirmProvider } from 'lus-design/components/confirm-dialog';
 import { act, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, vi } from 'vitest';
-
-import { ConfirmProvider } from '../lib/confirm';
 
 // reason: React reads this global to run act() without warnings; the DOM types do not declare it.
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
@@ -33,7 +32,7 @@ export async function render(ui: ReactNode) {
   client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const wrap = (node: ReactNode) => (
     <QueryClientProvider client={client}>
-      <ConfirmProvider>{node}</ConfirmProvider>
+      <ConfirmProvider role="alertdialog" shortcuts={null}>{node}</ConfirmProvider>
     </QueryClientProvider>
   );
   await act(async () => root.render(wrap(ui)));
@@ -79,11 +78,11 @@ export function type(field: HTMLInputElement | HTMLTextAreaElement, text: string
 }
 
 /** The open question, as title and text. */
-export const question = () => document.querySelector('dialog[open]')?.querySelector('h2, p')?.parentElement?.textContent ?? null;
+export const question = () => document.querySelector('[role="alertdialog"][data-state="open"]')?.querySelector('h2, p')?.parentElement?.textContent ?? null;
 
 /** Answers the open question with its first button, which says yes, or the second. */
 export async function answer(yes: boolean) {
-  const buttons = document.querySelectorAll<HTMLButtonElement>('dialog[open] button');
+  const buttons = document.querySelectorAll<HTMLButtonElement>('[role="alertdialog"][data-state="open"] button');
   act(() => buttons[yes ? 0 : 1]!.click());
   await settle();
 }

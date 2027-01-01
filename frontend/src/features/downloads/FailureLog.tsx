@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Copy } from 'lucide-react';
+import { Action } from 'lus-design/components/forms/Controls';
 import { useRef, useState } from 'react';
 
 import { api, type Download } from '../../lib/api';
@@ -36,14 +37,14 @@ export function FailureLog({ item }: { item: Download }) {
         data && (
           <>
             <p className="dl-note">{t('log.help')}</p>
-            <pre ref={text} className="dl-log" tabIndex={0} aria-label={t('action.details')}>
+            <pre ref={text} className="dl-log select-text" tabIndex={0} aria-label={t('action.details')}>
               {data.log}
             </pre>
             <div className="dl-actions">
-              <button type="button" className="btn btn-outline-light" onClick={async () => text.current && setCopied(await copy(text.current))}>
+              <Action onClick={async () => text.current && setCopied(await copy(text.current))}>
                 <Copy size={18} aria-hidden />
                 {t('log.copy')}
-              </button>
+              </Action>
               <p className="dl-note dl-copied" role="status">
                 {copied !== undefined && t(copied ? 'log.copied' : 'log.notCopied')}
               </p>

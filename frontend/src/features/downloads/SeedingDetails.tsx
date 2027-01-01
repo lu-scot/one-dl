@@ -1,4 +1,5 @@
 import { CircleStop, Download as SaveIcon, Infinity as NoLimit, RotateCcw, SlidersHorizontal, Trash2, Upload } from 'lucide-react';
+import { Action, ActionLink, Field } from 'lus-design/components/forms/Controls';
 import { useState, type FormEvent } from 'react';
 
 import { fileUrl, type Download, type SeedingChange, type Torrent } from '../../lib/api';
@@ -69,64 +70,64 @@ export function SeedingDetails({
       </dl>
       <div className="dl-actions">
         {!stopped && (
-          <button type="button" className="btn btn-outline-light" onClick={() => onChange({ active: false })}>
+          <Action onClick={() => onChange({ active: false })}>
             <CircleStop size={18} aria-hidden />
             {t('seeding.stop')}
-          </button>
+          </Action>
         )}
         {canRestart && (
-          <button type="button" className="btn btn-outline-light" onClick={again}>
+          <Action onClick={again}>
             <Upload size={18} aria-hidden />
             {t(withoutVpn ? 'seeding.againWithoutVpn' : 'seeding.again')}
-          </button>
+          </Action>
         )}
         {canSeed && !withoutVpn && (
           <>
             {torrent.limit !== 'settings' && (
-              <button type="button" className="btn btn-outline-light" onClick={() => limit({ limit: 'settings' })}>
+              <Action onClick={() => limit({ limit: 'settings' })}>
                 <RotateCcw size={18} aria-hidden />
                 {t('seeding.usual')}
-              </button>
+              </Action>
             )}
             {torrent.limit !== 'none' && (
-              <button type="button" className="btn btn-outline-light" onClick={() => limit({ limit: 'none' })}>
+              <Action onClick={() => limit({ limit: 'none' })}>
                 <NoLimit size={18} aria-hidden />
                 {t('seeding.noLimit')}
-              </button>
+              </Action>
             )}
-            <button type="button" className="btn btn-outline-light" aria-expanded={own !== null} onClick={() => setOwn(own === null ? '' : null)}>
+            <Action aria-expanded={own !== null} onClick={() => setOwn(own === null ? '' : null)}>
               <SlidersHorizontal size={18} aria-hidden />
               {t('seeding.ownRatio')}
-            </button>
+            </Action>
           </>
         )}
         {item.files.length === 1 && stopped !== 'files' && (
-          <a className="btn btn-outline-light" href={fileUrl(item.id, 0)} download>
+          <ActionLink href={fileUrl(item.id, 0)} download>
             <SaveIcon size={18} aria-hidden />
             {t('action.save')}
-          </a>
+          </ActionLink>
         )}
-        <button type="button" className="btn btn-outline-light" onClick={onRemove}>
+        <Action onClick={onRemove}>
           <Trash2 size={18} aria-hidden />
           {t('action.removeFiles')}
-        </button>
+        </Action>
       </div>
       <Reveal>
         {own !== null && (
           <form className="dl-own-ratio" onSubmit={saveOwn}>
             <label htmlFor={`ratio-${item.id}`}>{t('seeding.ownLabel')}</label>
-            <input
+            <Field
               id={`ratio-${item.id}`}
-              className="form-control dl-field"
+              className="dl-field"
               inputMode="decimal"
               autoComplete="off"
               autoFocus
               value={own}
               onChange={(event) => setOwn(event.target.value)}
             />
-            <button type="submit" className="btn btn-primary" disabled={!typed}>
+            <Action type="submit" variant="primary" disabled={!typed}>
               {t('seeding.set')}
-            </button>
+            </Action>
           </form>
         )}
       </Reveal>

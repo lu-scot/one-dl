@@ -49,6 +49,8 @@ describe('watchForUpdates', () => {
   it('does not lose an open panel or a field in use', async () => {
     document.body.innerHTML = '<div role="dialog"></div>';
     await comeBack(served('new'));
+    document.body.innerHTML = '<div role="alertdialog"></div>';
+    await comeBack(served('new'));
     document.body.innerHTML = '<dialog open></dialog>';
     await comeBack(served('new'));
     document.body.innerHTML = '<input />';

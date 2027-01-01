@@ -1,7 +1,7 @@
 import { act } from 'react';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { answer, render, serve, settle } from '../../test/render';
+import { answer, button, question, render, serve, settle, type } from '../../test/render';
 import { SettingsPage } from './SettingsPage';
 
 const sites = ['accounts.google.com', 'ads.google.com', 'google.com', 'reddit.com'].map((domain) => ({ domain, updated_at: 1 }));
@@ -16,6 +16,33 @@ describe('SettingsPage', () => {
     act(() => document.querySelector<HTMLButtonElement>('button[aria-label="Remove the cookies of reddit.com"]')!.click());
     await settle();
     expect(fetch).toHaveBeenCalledWith('/api/cookies/reddit.com', expect.objectContaining({ method: 'DELETE' }));
+  });
+
+  it('opens the picker, imports the selected file and filters sites by the typed query', async () => {
+    const fetch = serve({ 'GET /api/cookies': { body: sites }, 'PUT /api/cookies': { body: [] } });
+    await render(<SettingsPage site={null} />);
+    await settle();
+    const picker = document.querySelector<HTMLInputElement>('input[type=file]')!;
+    const open = vi.spyOn(picker, 'click');
+    act(() => button('Upload cookies.txt').click());
+    expect(open).toHaveBeenCalledOnce();
+    Object.defineProperty(picker, 'files', { value: [new File(['example'], 'cookies.txt')] });
+    act(() => { picker.dispatchEvent(new Event('change', { bubbles: true })); });
+    await settle();
+    expect(fetch).toHaveBeenCalledWith('/api/cookies', expect.objectContaining({ method: 'PUT', body: 'example' }));
+    type(document.querySelector('input[type=search]')!, 'reddit');
+    expect(document.querySelector('.dl-search li .dl-title')!.textContent).toBe('reddit.com');
+  });
+
+  it('dismisses the delete prompt on history navigation without removing cookies', async () => {
+    const fetch = serve({ 'GET /api/cookies': { body: sites } });
+    await render(<SettingsPage site={null} />);
+    await settle();
+    act(() => button('Delete all').click());
+    expect(question()).not.toBeNull();
+    await act(async () => { window.dispatchEvent(new PopStateEvent('popstate')); });
+    expect(question()).toBeNull();
+    expect(fetch).not.toHaveBeenCalledWith('/api/cookies', expect.objectContaining({ method: 'DELETE' }));
   });
 
   it('deletes every cookie only after the user confirms', async () => {

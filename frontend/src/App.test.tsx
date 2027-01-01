@@ -8,6 +8,23 @@ import { render, serve, settle } from './test/render';
 const main = () => document.querySelector('main')!;
 
 describe('App', () => {
+  it('tracks changes to the system appearance without resetting the open panel', async () => {
+    serve({ 'GET /api/downloads': { body: [] } });
+    const theme = window.matchMedia('(prefers-color-scheme: dark)');
+    const match = window.matchMedia.bind(window);
+    vi.spyOn(window, 'matchMedia').mockImplementation(query => query === theme.media ? theme : match(query));
+    await render(<App />);
+    act(() => document.querySelector<HTMLElement>('[aria-label="Add a link or torrent"]')!.click());
+    const field = document.querySelector('#add-url');
+    expect(field).toBe(document.activeElement);
+    for (const dark of [true, false]) {
+      Object.defineProperty(theme, 'matches', { value: dark, configurable: true });
+      theme.dispatchEvent(new Event('change'));
+      expect(document.documentElement.classList.contains('dark')).toBe(dark);
+      expect(document.activeElement).toBe(field);
+    }
+  });
+
   it('shows the first page at once and lets a page the navbar opens rise in', async () => {
     serve({ 'GET /api/downloads': { body: [download()] }, 'GET /api/cookies': { body: [] } });
     await render(<App />);
@@ -22,9 +39,9 @@ describe('App', () => {
     await render(<App />);
     await settle();
     act(() => document.querySelector<HTMLElement>('[aria-label="Open “Lake”"]')!.click());
-    expect(document.querySelector('dialog.viewer video')!.getAttribute('src')).toBe('/api/downloads/v/files/0?inline=true');
+    expect(document.querySelector('dialog.ls-media video')!.getAttribute('src')).toBe('/api/downloads/v/files/0?inline=true');
     act(() => document.querySelector<HTMLElement>('[aria-label="Close"]')!.click());
-    expect(document.querySelector('dialog.viewer')).toBeNull();
+    expect(document.querySelector('dialog.ls-media')).toBeNull();
   });
 
   it('leaves the viewer of a download that is no longer in the list', async () => {
@@ -33,7 +50,7 @@ describe('App', () => {
     window.history.replaceState({ overlay: 'viewer', value: 'a' }, '');
     const page = await render(<App />);
     await settle();
-    expect(document.querySelector('dialog.viewer')).not.toBeNull();
+    expect(document.querySelector('dialog.ls-media')).not.toBeNull();
     expect(back).not.toHaveBeenCalled();
     act(() => {
       window.history.replaceState({ overlay: 'viewer', value: 'b' }, '');

@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleAlert, Image, RefreshCw, SquarePlay } from 'lucide-react';
+import { Action, SettingsGroup, SurfaceList } from 'lus-design/components/forms/Controls';
 
 import { api, type Tools } from '../../lib/api';
 import { when } from '../../lib/format';
@@ -30,14 +31,11 @@ export function ToolsSection() {
   const check = useMutation({ mutationFn: api.checkTools, onSuccess: (data) => client.setQueryData(TOOLS_KEY, data) });
   const failure = tools.error ?? check.error;
   return (
-    <section className="appearance-group" aria-labelledby="tools-title">
-      <h2 id="tools-title" className="appearance-group-title">
-        {t('tools.title')}
-      </h2>
+    <SettingsGroup title={t('tools.title')}>
       <div className="dl-stack">
         {tools.data && (
           <>
-            <ul className="list-group-segmented dl-settings-list">
+            <SurfaceList inset className="dl-settings-list">
               {tools.data.tools.map((tool) => {
                 const error = problem(tool);
                 return (
@@ -61,20 +59,18 @@ export function ToolsSection() {
                   </li>
                 );
               })}
-            </ul>
+            </SurfaceList>
             <p className="dl-note" role="status">
               {state(tools.data)}
             </p>
             <div className="dl-actions">
-              <button
-                type="button"
-                className="btn btn-outline-light"
+              <Action
                 disabled={tools.data.checking || check.isPending}
                 onClick={() => check.mutate()}
               >
                 <RefreshCw size={18} aria-hidden />
                 {t('tools.check')}
-              </button>
+              </Action>
             </div>
           </>
         )}
@@ -86,6 +82,6 @@ export function ToolsSection() {
           )}
         </Reveal>
       </div>
-    </section>
+    </SettingsGroup>
   );
 }
