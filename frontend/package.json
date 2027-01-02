@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "@tanstack/react-query": "^5.107.2",
-    "lucide-react": "^1.95.0",
+    "lucide-react": "^1.96.0",
     "lus-design": "https://codeload.github.com/lu-scot/lus-design/tar.gz/7f0b7becd1bbca4573485ae5502090a780c8f5cd",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
@@ -25,7 +25,7 @@
     "happy-dom": "^21.0.4",
     "tailwindcss": "^4.3.5",
     "typescript": "^7.0.2",
-    "vite": "^8.4.5",
+    "vite": "^8.4.6",
     "vitest": "^5.1.1"
   }
 }
